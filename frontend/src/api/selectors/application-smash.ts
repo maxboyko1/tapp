@@ -48,6 +48,7 @@ function linkApplicationsWithData(
             posting_id,
             applicant_id,
             position_preferences: rawPositionPreferences,
+            assignment_summaries: rawAssignmentSummaries,
             ...rest
         }) => {
             const position_preferences = filterNull(
@@ -70,6 +71,18 @@ function linkApplicationsWithData(
                         : postingsById.get(posting_id) || null,
                 position_preferences,
                 instructor_preferences: [],
+                // Only present on applications fetched via the instructor route
+                ...(rawAssignmentSummaries && {
+                    assignment_summaries: filterNull(
+                        rawAssignmentSummaries.map(
+                            ({ position_id, ...summaryRest }) => ({
+                                ...summaryRest,
+                                position: positionsById.get(position_id),
+                            })
+                        ),
+                        "position"
+                    ),
+                }),
             };
         }
     );

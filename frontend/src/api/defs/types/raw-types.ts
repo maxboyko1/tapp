@@ -63,6 +63,11 @@ export interface RawApplication extends HasId {
         custom_question_answers: unknown | null; 
     }[];
     submission_date: string;
+    assignment_summaries?: {
+        position_id: number;
+        hours: number;
+        active_offer_status: string | null;
+    }[];
 }
 
 export interface RawAssignment extends HasId {

@@ -75,7 +75,10 @@ export interface Posting extends Omit<RawPosting, "application_ids"> {
 export interface Application
     extends Omit<
         RawApplication,
-        "applicant_id" | "posting_id" | "position_preferences"
+        | "applicant_id"
+        | "posting_id"
+        | "position_preferences"
+        | "assignment_summaries"
     > {
     applicant: Applicant;
     posting: Posting | null;
@@ -85,6 +88,11 @@ export interface Application
         custom_question_answers: unknown | null; 
     }[];
     instructor_preferences: InstructorPreference[];
+    assignment_summaries?: {
+        position: Position;
+        hours: number;
+        active_offer_status: string | null;
+    }[];
 }
 
 export interface PostingPosition
