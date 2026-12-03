@@ -226,21 +226,30 @@ export const prepareSpreadsheet = {
         return normalizeSpreadsheet(
             [
                 headers,
-                ...minApps.map((application: any) => {
+                ...minApps.map((application: any, idx: number) => {
                     // Compute assignments for this applicant
                     const utorid = application.applicant?.utorid || application.utorid;
-                    const applicantAssignments = allAssignments
-                        .filter(
-                            (assignment: Assignment) =>
-                                assignment.active_offer_status &&
-                                assignment.applicant &&
-                                utorid &&
-                                assignment.applicant.utorid === utorid
-                        )
-                        .map(
-                            (assignment: Assignment) =>
-                                `${assignment.position.position_code} (${assignment.hours}) (${assignment.active_offer_status})`
-                        );
+                    // Applications fetched via the instructor route carry a summary of
+                    // the applicant's assignments across all positions; `allAssignments`
+                    // is limited to the instructor's own positions in that case.
+                    const assignmentSummaries = applications[idx].assignment_summaries;
+                    const applicantAssignments = assignmentSummaries
+                        ? assignmentSummaries.map(
+                              (summary) =>
+                                  `${summary.position.position_code} (${summary.hours}) (${summary.active_offer_status})`
+                          )
+                        : allAssignments
+                              .filter(
+                                  (assignment: Assignment) =>
+                                      assignment.active_offer_status &&
+                                      assignment.applicant &&
+                                      utorid &&
+                                      assignment.applicant.utorid === utorid
+                              )
+                              .map(
+                                  (assignment: Assignment) =>
+                                      `${assignment.position.position_code} (${assignment.hours}) (${assignment.active_offer_status})`
+                              );
                     const applicantTentativeMatches = allMatches
                         .filter(
                             (match: Match) =>

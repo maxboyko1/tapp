@@ -6,7 +6,13 @@ class Api::V1::Instructor::ApplicationsController < ApplicationController
 
     # GET /applications
     def index
-        render_success Application.by_session(params[:session_id])
+        render_success(
+            Application.by_session(params[:session_id]).includes(
+                # Include some info on the applicant's assignments, for the instructor preferences table
+                applicant: { assignments: %i[active_offer wage_chunks position] }
+            ),
+            each_serializer: InstructorApplicationSerializer
+        )
     end
 
     private

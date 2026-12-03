@@ -2,7 +2,9 @@
 
 # responds with json and HTTP code status
 module Response
-    def render_success(payload = {})
+    # `serializer_options` may be passed through to ActiveModelSerializers, e.g.
+    # `each_serializer: SomeSerializer` to override the default serializer.
+    def render_success(payload = {}, **serializer_options)
         # If an error is rendering already, we don't want to try to render
         # a success, so do a no-op instead
         unless performed?
@@ -11,7 +13,10 @@ module Response
             # payload through.
             if payload
                 payload =
-                    ActiveModelSerializers::SerializableResource.new(payload)
+                    ActiveModelSerializers::SerializableResource.new(
+                        payload,
+                        **serializer_options
+                    )
             end
             render json: { status: 'success', message: '', payload: payload }
         end

@@ -228,25 +228,31 @@ export function ApplicationDetails({
 
     const instructorPreferences = application.instructor_preferences;
     const assignments = useSelector(assignmentsSelector) as Assignment[];
-    const applicantAssignments = React.useMemo(() => {
+    const applicantAssignments: {
+        position: Position;
+        hours: number;
+        active_offer_status: string | null;
+    }[] = React.useMemo(() => {
+        // Applications fetched via the instructor route carry a summary of the
+        // applicant's assignments across all positions, whereas the assignments
+        // in the store are limited to the instructor's own positions
+        if (application.assignment_summaries) {
+            return application.assignment_summaries;
+        }
         return assignments.filter(
             (assignment) =>
                 !!assignment.active_offer_status &&
-                assignment.applicant === application.applicant
+                assignment.applicant.id === application.applicant.id
         );
     }, [assignments, application]);
 
     const matches = useSelector(matchesSelector) as Match[];
-    const applicantMatchesAssigned = React.useMemo(() => {
-        return matches.filter(
-            (match) =>
-                match.applicant === application.applicant && match.assigned
-        );
-    }, [matches, application]);
     const applicantMatchesTentative = React.useMemo(() => {
         return matches.filter(
             (match) =>
-                match.applicant === application.applicant && match.tentative && !match.assigned
+                match.applicant.id === application.applicant.id &&
+                match.tentative &&
+                !match.assigned
         );
     }, [matches, application]);
 
@@ -356,16 +362,6 @@ export function ApplicationDetails({
                         <TableCell sx={{ fontWeight: "bold" }}>Current Assignments</TableCell>
                         <TableCell>
                             <Stack direction="row" flexWrap="wrap" gap={1}>
-                                {applicantMatchesAssigned.map((match) => (
-                                    <Chip
-                                        key={match.position.position_code}
-                                        label={`${match.position.position_code} (${match.hours_assigned})`}
-                                        color="info"
-                                        variant="outlined"
-                                        size="small"
-                                        sx={{ mr: 1, mb: 1 }}
-                                    />
-                                ))}
                                 {applicantAssignments.map((assignment) => (
                                     <Chip
                                         key={assignment.position.position_code}

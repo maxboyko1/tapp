@@ -20,7 +20,6 @@ import { applicationsSelector, matchesSelector } from "../../../api/actions";
 import { AdvancedColumnDef, AdvancedFilterTable } from "../../../components/advanced-filter-table";
 import {
     Application,
-    Assignment,
     InstructorPreference,
     Match,
     Position
@@ -30,7 +29,6 @@ import { useThunkDispatch } from "../../../libs/thunk-dispatch";
 import { upsertInstructorPreference } from "../../../api/actions/instructor_preferences";
 import { ApplicationDetails } from "../../admin/applications/application-details";
 import { PropsForElement } from "../../../api/defs/types/react";
-import { assignmentsSelector } from "../../../api/actions";
 import { generateHeaderCellProps } from "../../../components/table-utils";
 
 const OFFER_STATUS_TO_VARIANT: Record<string, 'success' | 'error' | 'warning'> = {
@@ -42,25 +40,8 @@ const OFFER_STATUS_TO_VARIANT: Record<string, 'success' | 'error' | 'warning'> =
 export function InstructorApplicationsTable() {
     const activePosition = useSelector(activePositionSelector);
     const allApplications = useSelector(applicationsSelector);
-    const assignments = useSelector(assignmentsSelector);
     const matches = useSelector(matchesSelector);
 
-    const assignmentsByApplicantId: Record<number, Assignment[]> =
-        React.useMemo(() => {
-            const ret: Record<number, Assignment[]> = {};
-            for (const assignment of assignments) {
-                if (
-                    assignment.active_offer_status !== "rejected" &&
-                    assignment.active_offer_status !== "withdrawn"
-                ) {
-                    ret[assignment.applicant.id] =
-                        ret[assignment.applicant.id] || [];
-                    ret[assignment.applicant.id].push(assignment);
-                }
-            }
-
-            return ret;
-        }, [assignments]);
     const tentativeMatchesByApplicantId: Record<number, Match[]> =
         React.useMemo(() => {
             const ret: Record<number, Match[]> = {};
@@ -204,20 +185,21 @@ export function InstructorApplicationsTable() {
             id: "assignments",
             size: 300,
             Cell: ({ row }) => {
-                const assignments: Assignment[] =
-                    assignmentsByApplicantId[row.original.applicant.id] || [];
+                // Assignment summaries cover the applicant's assignments in all positions
+                // for the session, not just assignments for the instructor's own positions
+                const summaries = row.original.assignment_summaries || [];
                 return (
                     <Stack direction="row" gap={0.25} flexWrap="wrap">
-                        {assignments.map((assignment) => (
+                        {summaries.map((summary) => (
                             <Chip
-                                label={`${assignment.position.position_code} (${assignment.hours})`}
+                                label={`${summary.position.position_code} (${summary.hours})`}
                                 variant="outlined"
                                 color={
                                     OFFER_STATUS_TO_VARIANT[
-                                        assignment.active_offer_status || ''
+                                        summary.active_offer_status || ''
                                     ] || 'warning'
                                 }
-                                key={assignment.id}
+                                key={summary.position.id}
                                 size="small"
                             />
                         ))}
