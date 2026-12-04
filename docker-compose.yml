@@ -11,7 +11,11 @@ services:
         depends_on:
             - "db"
         command: sh -c "rm -f /app/tmp/pids/server.pid && bundle exec rails s -p 3000 -b '0.0.0.0'"
-        build: ./backend
+        build:
+            context: ./backend
+            secrets:
+                - rails_lts_user
+                - rails_lts_password
         ports:
             - "3000:3000"
         environment:
@@ -34,3 +38,9 @@ services:
             ALLOW_BASIC_AUTH: ${ALLOW_BASIC_AUTH}
             TAPP_ADMINS: ${TAPP_ADMINS}
             ENABLE_EMAILING: ${ENABLE_EMAILING}
+
+secrets:
+    rails_lts_user:
+        environment: RAILS_LTS_USER
+    rails_lts_password:
+        environment: RAILS_LTS_PASSWORD
