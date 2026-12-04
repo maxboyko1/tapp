@@ -2,7 +2,7 @@ version: '3'
 
 services:
     db:
-        image: "postgres:10.5-alpine"
+        image: "postgres:18.7-alpine3.24"
         environment:
             POSTGRES_DB: ${POSTGRES_DB}
             POSTGRES_USER: ${POSTGRES_USER}

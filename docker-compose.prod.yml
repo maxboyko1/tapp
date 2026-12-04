@@ -9,7 +9,7 @@ services:
     db:
         restart: always
         volumes:
-            - "./pg_data/db:/var/lib/postgresql/data"
+            - "./pg_data/pg18:/var/lib/postgresql"
 
 volumes:
     pg_data:
